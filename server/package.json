@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
     "test": "vitest run",
     "test:db": "node --test integration/schema.js integration/auth.js integration/readings.js",
     "test:watch": "vitest"

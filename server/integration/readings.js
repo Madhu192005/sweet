@@ -20,6 +20,16 @@ test('readings and calendar reports stay scoped to the authenticated account', a
     await request(app).get('/api/readings').expect(401)
     const { body: { id } } = await create(a, {}).expect(201)
     await create(a, {}).expect(409)
+    for (const fields of [
+      { date: undefined }, { slot: undefined }, { value: undefined },
+      { slot: 'Bedtime' }, { value: '120' }, { value: 120.5 }, { value: 39 }, { value: 601 },
+    ]) {
+      await create(a, fields).expect(400)
+      await request(app).put('/api/readings/' + id).set('Authorization', a).send({ ...sample, ...fields }).expect(400)
+    }
+    for (const value of [40, 600]) {
+      await create(a, { date: '2024-02-29', slot: value === 40 ? 'After lunch' : 'After dinner', value }).expect(201)
+    }
     await create(a, { date: '2026-02-30' }).expect(400)
     await create(a, { date: '2025-12-31', value: 80 }).expect(201)
     await create(a, { date: '2026-01-02', value: 150 }).expect(201)
