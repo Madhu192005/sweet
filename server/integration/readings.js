@@ -1,0 +1,40 @@
+import 'dotenv/config'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import request from 'supertest'
+import app from '../src/app.js'
+import { issueToken } from '../src/auth.js'
+import { pool } from '../src/db/pool.js'
+
+test('readings and calendar reports stay scoped to the authenticated account', async () => {
+  const emails = [randomUUID(), randomUUID()].map(id => id + '@example.invalid')
+  try {
+    const { rows } = await pool.query(
+      'INSERT INTO users (email, password_hash) VALUES ($1,$3),($2,$3) RETURNING id', [...emails, 'test'],
+    )
+    const [a, b] = rows.map(row => 'Bearer ' + issueToken(row.id))
+    const sample = { date: '2026-01-01', slot: 'After lunch', value: 120 }
+    const create = (auth, fields) => request(app).post('/api/readings').set('Authorization', auth).send({ ...sample, ...fields })
+    const read = (auth, period) => request(app).get('/api/readings').set('Authorization', auth).query({ date: sample.date, period })
+    await request(app).get('/api/readings').expect(401)
+    const { body: { id } } = await create(a, {}).expect(201)
+    await create(a, {}).expect(409)
+    await create(a, { date: '2026-02-30' }).expect(400)
+    await create(a, { date: '2025-12-31', value: 80 }).expect(201)
+    await create(a, { date: '2026-01-02', value: 150 }).expect(201)
+    await create(b, { value: 200 }).expect(201)
+    await request(app).put('/api/readings/' + id).set('Authorization', b).send(sample).expect(404)
+    await request(app).delete('/api/readings/' + id).set('Authorization', b).expect(404)
+    for (const [period, value] of [['daily', 120], ['month', 120], ['previous', 80]]) {
+      const { body } = await read(a, period).expect(200)
+      assert.deepEqual(body.report, { highest: value, lowest: value, average: value, count: 1 })
+      assert.deepEqual(body.readings, [{ id, slot: sample.slot, value: sample.value }])
+    }
+    await request(app).delete('/api/readings/' + id).set('Authorization', a).expect(204)
+    assert.deepEqual((await read(a, 'daily')).body.report, { highest: null, lowest: null, average: null, count: 0 })
+  } finally {
+    try { await pool.query('DELETE FROM users WHERE email = ANY($1::text[])', [emails]) }
+    finally { await pool.end() }
+  }
+})

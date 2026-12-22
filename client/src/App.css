@@ -1,0 +1,85 @@
+.topbar { background: #fff; border-bottom: 1px solid #d9e3df; }
+.bar-inner, .shell, .auth-layout { width: min(1120px, calc(100% - 64px)); margin: auto; }
+.bar-inner { min-height: 76px; display: flex; align-items: center; gap: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #174c44; font-size: 26px; font-weight: 700; letter-spacing: -.065em; }
+.brand-mark { display: grid; place-items: center; width: 36px; height: 36px; color: white; background: #0a7466; border-radius: 11px; }
+.product-name { border-left: 1px solid #d2ded8; padding-left: 18px; font-size: 14px; color: #596e67; }
+.account { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 14px; }
+.account span { overflow-wrap: anywhere; }
+.quiet { background: transparent; }
+.auth-layout { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; max-width: 984px; margin-block: clamp(42px, 8vh, 100px); background: white; border: 1px solid #d9e4df; border-radius: 22px; overflow: hidden; box-shadow: 0 18px 54px #224d4310; }
+.journal-cover { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; background: #105c53; padding: 56px 48px 150px; color: #fff; }
+.cover-icon { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #71a69b; border-radius: 14px; color: #c4e3cf; margin-bottom: 36px; }
+.journal-cover h2 { font: 500 clamp(48px, 5.5vw, 72px)/.98 Georgia, serif; letter-spacing: -.055em; }
+.journal-cover em { color: #b7dfc3; font-weight: 400; }
+.journal-cover p { color: #d2e4da; margin-top: 22px; max-width: 285px; }
+.cover-chart { position: absolute; z-index: -1; bottom: 0; left: 0; right: 0; height: 116px; background-image: linear-gradient(#b3e2c41a 1px, transparent 1px),linear-gradient(90deg,#b3e2c41a 1px,transparent 1px); background-size: 26px 26px; mask-image: linear-gradient(transparent,#000 27%); }
+.cover-chart svg { width: 100%; height: 95px; }
+.cover-chart path { fill: none; stroke: #9fd1b1; stroke-width: 2.5px; }
+.auth-panel { padding: clamp(30px, 4.4vw, 64px); align-self: center; }
+.auth-panel h1 { font-size: clamp(30px, 3vw, 40px); }
+.auth-panel > p { margin: 10px 0 26px; }
+.auth-panel .primary { min-height: 46px; margin-top: 5px; justify-content: space-between; }
+.auth-panel .auth-switch { font-size: 14px; text-align: center; margin: 24px 0 0; }
+.shell { padding: 46px 0 70px; display: grid; gap: 24px; }
+.page-head, .section-head, .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.page-head { margin-bottom: 8px; }
+.eyebrow { display: flex; gap: 8px; align-items: center; color: #267265; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 9px; }
+.eyebrow i { width: 18px; height: 2px; background: currentColor; }
+.date-label { font-size: 12px; }
+.report, .log { border: 1px solid #d9e4df; border-radius: 16px; background: #fff; padding: clamp(20px, 3vw, 32px); }
+.section-head p { margin-top: 5px; font-size: 14px; }
+.periods { padding: 4px; display: flex; background: #eff4f1; border-radius: 9px; }
+.periods button { background: transparent; border: 0; min-height: 34px; padding: 6px 12px; font-size: 13px; }
+.periods button[aria-selected="true"] { color: #075a4e; background: white; box-shadow: 0 1px 4px #123e3424; }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 31px; }
+.metric { background: #f5f8f6; border: 1px solid #dee8e2; padding: 20px; border-radius: 12px; }
+.metric-icon, .slot-icon, .empty > span { display: inline-grid; place-items: center; border-radius: 9px; background: #dceee4; color: #126956; padding: 8px; }
+.metric h3 { margin: 17px 0 5px; font-size: 14px; font-weight: 500; color: #46645a; }
+.metric strong, .reading-value { font-variant-numeric: tabular-nums; }
+.metric strong { font-size: 34px; letter-spacing: -.05em; font-weight: 600; }
+.metric small { display: block; font-size: 12px; }
+.report-empty { margin-top: 15px; font-size: 14px; }
+.empty { text-align: center; border-top: 1px solid #e0e9e3; margin-top: 24px; padding: 30px 10px 12px; }
+.empty h3 { margin: 10px 0 5px; }
+.empty p { font-size: 14px; }
+.reading-list { padding: 0; margin: 20px 0 0; list-style: none; }
+.reading-list li { border-top: 1px solid #dfe7e2; display: flex; gap: 10px; align-items: center; padding: 14px 0; }
+.reading-list li:last-child { padding-bottom: 0; }
+.reading-list strong { font-size: 15px; }
+.reading-value { margin-left: auto; font-weight: 650; white-space: nowrap; }
+.reading-value small { font-weight: 400; }
+.icon-button { padding: 6px; width: 38px; min-height: 38px; flex-shrink: 0; }
+dialog { width: min(420px, calc(100% - 32px)); padding: 26px; color: #183d3c; border: 1px solid #c5d6cf; border-radius: 15px; box-shadow: 0 16px 70px #032f3026; }
+dialog::backdrop { background: #102f2b73; }
+.dialog-head { margin-bottom: 22px; }
+.actions { display: flex; gap: 10px; justify-content: flex-end; }
+.danger { color: white; background: #a2363d; border-color: #a2363d; }
+.danger:hover { background: #88272f; }
+@media (max-width: 760px) {
+  .bar-inner, .shell, .auth-layout { width: calc(100% - 32px); }
+  .auth-layout { max-width: 460px; grid-template-columns: 1fr; margin-block: 24px; }
+  .journal-cover { padding: 26px; }
+  .journal-cover h2 { font-size: 39px; }
+  .journal-cover br { display: none; }
+  .journal-cover em::before { content: ' '; }
+  .journal-cover p, .cover-icon { display: none; }
+  .cover-chart { width: 26%; left: auto; opacity: .4; }
+  .account span, .topbar:has(.account) .product-name { display: none; }
+  .shell { padding-top: 28px; gap: 16px; }
+  .report .section-head, .page-head { align-items: flex-start; flex-direction: column; }
+  .metrics { grid-template-columns: repeat(2, 1fr); margin-top: 20px; }
+  .metric { padding: 15px; }
+}
+@media (max-width: 480px) {
+  .auth-panel { padding: 28px 22px; }
+  .periods { width: 100%; }
+  .periods button { flex: 1; padding-inline: 4px; font-size: 12px; }
+  .report, .log { padding: 16px; }
+  .log h2 { font-size: 21px; }
+  .log .primary { padding: 8px; }
+  .reading-list li { gap: 6px; flex-wrap: wrap; }
+  .slot-icon { display: none; }
+  .reading-list strong { font-size: 13px; }
+  .icon-button { width: 32px; }
+}
