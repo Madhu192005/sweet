@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import Icon from './Icon'
+
+const GlucoseTrend = lazy(() => import('./GlucoseTrend'))
 
 const slots = ['Morning (fasting)', 'After breakfast', 'After lunch', 'After dinner']
 const periods = { daily: 'Daily', month: 'Month to date', previous: 'Previous month' }
@@ -121,6 +123,11 @@ export default function Dashboard({ token, expired }) {
         <strong>{(id === 'average' ? active?.report?.average?.toFixed(1) : active?.report?.[id]) ?? '—'}</strong><small>{id === 'count' ? 'readings' : 'mg/dL'}</small>
       </div>)}</div>
       {active?.report?.count === 0 && <p className="report-empty">No readings for this period yet.</p>}
+      {period !== 'daily' && active?.trend?.length > 0 && (
+        <Suspense fallback={<p role="status">Loading chart…</p>}>
+          <GlucoseTrend key={key} readings={active.trend} />
+        </Suspense>
+      )}
       </div>
     </section>
     {active?.error && <p className="error" role="alert">{active.error} <button onClick={() => setVersion(v => v + 1)}>Retry</button></p>}

@@ -8,7 +8,7 @@ Sweety is a personal glucose journal with daily, month-to-date and previous-mont
 
 ## Tech stack
 
-- **Frontend** — React, Vite, CSS
+- **Frontend** — React, Vite, CSS, Recharts
 - **Backend** — Node.js, Express, PostgreSQL, bcrypt, JWT
 - **Testing** — Vitest, Supertest, Node.js test runner, Playwright
 
@@ -36,6 +36,8 @@ sweety/
 ## Workflow
 
 Sign in, choose a date and log a fasting or after-meal reading. Add, edit or delete entries to update the reports automatically.
+
+**Bonus feature** — Open **Month to date** or **Previous month** to see the [Recharts glucose trend](docs/screenshots/monthly-trend.png). Hover over a point to see its date, time slot and exact value. Points are spaced by reading order, with missing slots skipped.
 
 ## Setup and commands
 

@@ -29,6 +29,14 @@ Registration tests verified the saved name, rejected missing and blank names, an
 
 ## Results
 
+### Monthly glucose chart
+
+The [Chrome screenshot](screenshots/monthly-trend.png) shows seven recorded points for December 1–23. Each tooltip's slot and value matched the authenticated API response. PostgreSQL integration assertions checked the selected date cutoff, the December–January boundary, chronological slot order and two-account isolation.
+
+The production browser workflow passed at desktop and 360 px widths. It checked empty periods, a single point, switching dates and tabs, and automatic chart refresh after adding, editing and deleting readings. All 14 automated tests passed with the chart enabled.
+
+### Project checks
+
 | Check | Result |
 | --- | --- |
 | Backend unit suite | 11 passed across 2 files |

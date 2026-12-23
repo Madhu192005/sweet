@@ -45,6 +45,16 @@ test('readings and calendar reports stay scoped to the authenticated account', a
     const full = await request(app).get('/api/readings?date=2026-01-02').set('Authorization', a).expect(200)
     assert.equal(full.body.report.count, 4)
     await create(b, { value: 200 }).expect(201)
+    const month = await request(app).get('/api/readings?date=2026-01-02&period=month').set('Authorization', a).expect(200)
+    assert.deepEqual(month.body.trend, [
+      sample,
+      { date: '2026-01-02', slot: 'Morning (fasting)', value: 120 },
+      { date: '2026-01-02', slot: 'After breakfast', value: 120 },
+      { date: '2026-01-02', slot: 'After lunch', value: 150 },
+      { date: '2026-01-02', slot: 'After dinner', value: 120 },
+    ])
+    assert.deepEqual((await read(b, 'month')).body.trend, [{ ...sample, value: 200 }])
+    assert.deepEqual((await read(b, 'previous')).body.trend, [])
     const other = await read(b, 'daily').expect(200)
     assert.deepEqual(other.body.readings.map(row => row.value), [200])
     await request(app).put('/api/readings/' + id).set('Authorization', b).send(sample).expect(404)
@@ -53,6 +63,8 @@ test('readings and calendar reports stay scoped to the authenticated account', a
       const { body } = await read(a, period).expect(200)
       assert.deepEqual(body.report, { highest: value, lowest: value, average: value, count: 1 })
       assert.deepEqual(body.readings, [{ id, slot: sample.slot, value: sample.value }])
+      if (period === 'month') assert.deepEqual(body.trend, [sample])
+      if (period === 'previous') assert.deepEqual(body.trend, [{ ...sample, date: '2025-12-31', value: 80 }])
     }
     await request(app).delete('/api/readings/' + id).set('Authorization', a).expect(204)
     assert.deepEqual((await read(a, 'daily')).body.report, { highest: null, lowest: null, average: null, count: 0 })

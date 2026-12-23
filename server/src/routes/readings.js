@@ -27,13 +27,18 @@ router.get('/', async (req, res) => {
         SELECT $2::date AS day, date_trunc('month', $2::date::timestamp)::date AS month_start
       )
       SELECT max(glucose_mg_dl) AS highest, min(glucose_mg_dl) AS lowest,
-        round(avg(glucose_mg_dl), 1)::float8 AS average, count(*)::int AS count
+        round(avg(glucose_mg_dl), 1)::float8 AS average, count(*)::int AS count,
+        CASE WHEN $3 <> 'daily' THEN json_agg(
+          json_build_object('date', reading_date, 'slot', time_slot, 'value', glucose_mg_dl)
+          ORDER BY reading_date, array_position($4::text[], time_slot)
+        ) END AS trend
       FROM readings, dates WHERE user_id = $1 AND reading_date BETWEEN
         CASE $3 WHEN 'daily' THEN day WHEN 'month' THEN month_start
           ELSE (month_start - interval '1 month')::date END
-        AND CASE $3 WHEN 'previous' THEN month_start - 1 ELSE day END`, [...params, period]),
+        AND CASE $3 WHEN 'previous' THEN month_start - 1 ELSE day END`, [...params, period, slots]),
   ])
-  res.json({ readings: daily.rows, report: report.rows[0] })
+  const { trend, ...summary } = report.rows[0]
+  res.json({ readings: daily.rows, report: summary, trend: trend ?? [] })
 })
 
 router.param('id', (req, res, next, id) => {

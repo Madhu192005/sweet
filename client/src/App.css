@@ -40,6 +40,10 @@
 .metric strong { font-size: 34px; letter-spacing: -.05em; font-weight: 600; }
 .metric small { display: block; font-size: 12px; }
 .report-empty { margin-top: 15px; font-size: 14px; }
+.report { min-width: 0; }
+.trend { margin-top: 24px; font-size: 12px; }
+.trend h3 { margin-bottom: 12px; }
+.trend-tooltip { background: white; border: 1px solid #d9e4df; border-radius: 8px; padding: 10px 14px; box-shadow: 0 4px 12px #123e3414; }
 .empty { text-align: center; border-top: 1px solid #e0e9e3; margin-top: 24px; padding: 30px 10px 12px; }
 .empty h3 { margin: 10px 0 5px; }
 .empty p { font-size: 14px; }
