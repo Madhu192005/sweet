@@ -15,13 +15,22 @@ Sweety is a personal glucose journal with daily, month-to-date and previous-mont
 ## Project structure
 
 ```text
-client/src/       React components, styles and API calls
-server/src/       Express routes and database schema
-server/scripts/   Demo seed
-server/tests/     Unit tests
-server/integration/  PostgreSQL tests
-tests/            Browser workflow
-docs/             Screenshots and test results
+sweety/
+├── client/
+│   ├── src/                React components, styles and API calls
+│   └── vite.config.js      Development and preview API proxy
+├── server/
+│   ├── src/
+│   │   ├── db/             PostgreSQL schema and connection pool
+│   │   ├── routes/         Authentication, readings and health endpoints
+│   │   ├── app.js          Express app
+│   │   └── server.js       Server entry point
+│   ├── scripts/seed.js     Demo account and sample readings
+│   ├── tests/              Unit tests
+│   └── integration/        Tests against PostgreSQL
+├── tests/browser_workflow.py
+├── docs/                   Screenshots and verification results
+└── .env.example            Server configuration template
 ```
 
 ## Workflow
