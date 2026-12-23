@@ -1,4 +1,5 @@
 from uuid import uuid4
+from datetime import date, timedelta
 from pathlib import Path
 import subprocess
 from playwright.sync_api import sync_playwright, expect
@@ -24,7 +25,8 @@ with sync_playwright() as p:
         page.get_by_label('Selected date').fill(day)
         expect(button('Add reading')).to_be_enabled()
     def stats(values):
-        expect(page.locator('.metric strong')).to_have_text([str(v) for v in values])
+        highest, lowest, average, count = values
+        expect(page.locator('.metric strong')).to_have_text([str(highest), str(lowest), f'{average:.1f}', str(count)])
     def add(value, slot=None):
         button('Add reading').click()
         if slot:
@@ -35,6 +37,7 @@ with sync_playwright() as p:
         page.goto('http://127.0.0.1:4173/dashboard')
         expect(page).to_have_url('http://127.0.0.1:4173/login')
         page.get_by_role('link', name='Create an account').click()
+        page.get_by_label('Name', exact=True).fill('Robin Example')
         page.get_by_label('Email address').fill(email)
         page.get_by_label('Password', exact=True).fill(pw)
         page.get_by_label('Confirm password').fill('different')
@@ -60,8 +63,25 @@ with sync_playwright() as p:
         assert pending, 'Expected a real report request'
         pending.pop().continue_()
         expect(page.get_by_text('No readings yet')).to_be_visible()
-        page.get_by_role('tab', name='Daily').click()
+        for period in ['Previous month', 'Month to date', 'Daily']:
+            button(period).click()
+            expect(page.get_by_text('No readings for this period yet.')).to_be_visible()
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        page.get_by_label('Selected date').fill(tomorrow)
+        expect(page.get_by_role('alert')).to_contain_text('cannot be in the future')
+        expect(button('Add reading')).to_be_disabled()
         select_day('2025-12-31')
+        add('')
+        expect(page.get_by_role('alert')).to_contain_text('Glucose value is required')
+        for invalid in ['39', '120.5', '601']:
+            page.get_by_label('Glucose (mg/dL)').fill(invalid)
+            button('Save reading').click()
+            expect(page.get_by_role('alert')).to_contain_text('whole number between 40 and 600')
+        page.get_by_label('Glucose (mg/dL)').fill('90')
+        page.locator('dialog input[name=date]').fill(tomorrow)
+        button('Save reading').click()
+        expect(page.get_by_role('alert')).to_contain_text('cannot be in the future')
+        button('Cancel').click()
         add(90)
         stats([90,90,90,1])
         select_day('2026-01-01')
@@ -87,6 +107,10 @@ with sync_playwright() as p:
         add(150)
         stats([150,120,135,4])
         expect(button('Add reading')).to_be_disabled()
+        expect(page.get_by_text('Daily limit reached.', exact=False)).to_be_visible()
+        expect(page.locator('.reading-list strong')).to_have_text([
+            'Morning (fasting)', 'After breakfast', 'After lunch', 'After dinner'
+        ])
         button('Month to date').click()
         stats([150,100,128,5])
         button('Previous month').click()
@@ -94,6 +118,10 @@ with sync_playwright() as p:
         expect(page.locator('.reading-list li')).to_have_count(4)
         button('Month to date').click()
         button('edit After dinner').click()
+        page.locator('dialog input[name=date]').fill(tomorrow)
+        button('Save reading').click()
+        expect(page.get_by_role('alert')).to_contain_text('cannot be in the future')
+        page.locator('dialog input[name=date]').fill('2026-01-02')
         page.get_by_label('Glucose (mg/dL)').fill('160')
         button('Save reading').click()
         stats([160,100,130,5])

@@ -20,8 +20,11 @@ test('readings and calendar reports stay scoped to the authenticated account', a
     await request(app).get('/api/readings').expect(401)
     const { body: { id } } = await create(a, {}).expect(201)
     await create(a, {}).expect(409)
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
     for (const fields of [
       { date: undefined }, { slot: undefined }, { value: undefined },
+      { date: tomorrow.toLocaleDateString('sv-SE') }, { value: null }, { value: '' },
       { slot: 'Bedtime' }, { value: '120' }, { value: 120.5 }, { value: 39 }, { value: 601 },
     ]) {
       await create(a, fields).expect(400)
@@ -33,7 +36,17 @@ test('readings and calendar reports stay scoped to the authenticated account', a
     await create(a, { date: '2026-02-30' }).expect(400)
     await create(a, { date: '2025-12-31', value: 80 }).expect(201)
     await create(a, { date: '2026-01-02', value: 150 }).expect(201)
+    for (const slot of ['Morning (fasting)', 'After breakfast', 'After dinner']) {
+      await create(a, { date: '2026-01-02', slot }).expect(201)
+    }
+    await create(a, { date: '2026-01-02' }).expect(409)
+    await request(app).put('/api/readings/' + id).set('Authorization', a)
+      .send({ ...sample, date: '2026-01-02' }).expect(409)
+    const full = await request(app).get('/api/readings?date=2026-01-02').set('Authorization', a).expect(200)
+    assert.equal(full.body.report.count, 4)
     await create(b, { value: 200 }).expect(201)
+    const other = await read(b, 'daily').expect(200)
+    assert.deepEqual(other.body.readings.map(row => row.value), [200])
     await request(app).put('/api/readings/' + id).set('Authorization', b).send(sample).expect(404)
     await request(app).delete('/api/readings/' + id).set('Authorization', b).expect(404)
     for (const [period, value] of [['daily', 120], ['month', 120], ['previous', 80]]) {

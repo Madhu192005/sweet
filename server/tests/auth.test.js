@@ -21,16 +21,24 @@ beforeEach(() => {
 describe('authentication', () => {
   it('normalizes email and stores a bcrypt hash', async () => {
     pool.query.mockResolvedValue({ rows: [user] })
-    const response = await register({ email: ' READER@example.invalid ', password }).expect(201)
+    const response = await register({ name: ' Robin Demo ', email: ' READER@example.invalid ', password }).expect(201)
     expect(response.body).toEqual({ user })
-    const [email, hash] = pool.query.mock.calls[0][1]
+    const [email, hash, name] = pool.query.mock.calls[0][1]
+    expect(name).toBe('Robin Demo')
     expect(email).toBe(user.email)
     expect(await bcrypt.compare(password, hash)).toBe(true)
   })
 
   it('rejects duplicate registrations', async () => {
     pool.query.mockResolvedValue({ rows: [] })
-    await register({ email: user.email, password }).expect(409)
+    await register({ name: 'Robin', email: user.email, password }).expect(409)
+  })
+
+  it('requires a nonblank registration name', async () => {
+    for (const name of [undefined, '   ', 'a'.repeat(121)]) {
+      await register({ name, email: user.email, password }).expect(400)
+    }
+    expect(pool.query).not.toHaveBeenCalled()
   })
 
   it.each([

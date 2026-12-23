@@ -14,15 +14,16 @@ test('registration, login and protected profile use the deployed users table', a
   try {
     const health = await request(app).get('/api/health').expect(200)
     assert.equal(health.body.database, 'connected')
-    const registration = await request(app).post('/api/auth/register').send({ email, password }).expect(201)
+    const name = 'Robin Example'
+    const registration = await request(app).post('/api/auth/register').send({ name, email, password }).expect(201)
     user = registration.body.user
     const { rows } = await pool.query('SELECT password_hash FROM users WHERE id=$1', [user.id])
     assert.ok(await bcrypt.compare(password, rows[0].password_hash))
-    await request(app).post('/api/auth/register').send({ email, password }).expect(409)
+    await request(app).post('/api/auth/register').send({ name, email, password }).expect(409)
     await request(app).post('/api/auth/login').send({ email, password: 'incorrect' }).expect(401)
     const login = await request(app).post('/api/auth/login').send({ email, password }).expect(200)
     const profile = await request(app).get('/api/auth/me').set('Authorization', 'Bearer ' + login.body.token).expect(200)
-    assert.deepEqual(profile.body, { user: { id: user.id, email } })
+    assert.deepEqual(profile.body, { user: { id: user.id, email, name } })
   } finally {
     try {
       if (user) await pool.query('DELETE FROM users WHERE id=$1 AND email=$2', [user.id, email])

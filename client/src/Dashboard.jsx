@@ -37,6 +37,13 @@ function ReadingDialog({ mode, reading, date, initialSlot, close, saved, token, 
     event.preventDefault()
     if (lock.current) return
     const form = new FormData(event.currentTarget)
+    if (!deleting) {
+      const { date, value } = event.currentTarget.elements
+      if (date.validity.rangeOverflow) return setError('The reading date cannot be in the future.')
+      if (!date.validity.valid) return setError('Choose a valid date.')
+      if (value.validity.valueMissing && !value.validity.badInput) return setError('Glucose value is required.')
+      if (!value.validity.valid) return setError('Enter a whole number between 40 and 600 mg/dL.')
+    }
     const body = deleting ? undefined : { date: form.get('date'), slot: form.get('slot'), value: Number(form.get('value')) }
     lock.current = true
     setBusy(true)
@@ -53,9 +60,9 @@ function ReadingDialog({ mode, reading, date, initialSlot, close, saved, token, 
   }
   return <dialog ref={dialog} aria-labelledby="dialog-title" onCancel={event => { event.preventDefault(); if (!lock.current) close() }}>
     <div className="dialog-head"><h2 id="dialog-title">{title}</h2><button disabled={busy} onClick={close} aria-label="Close dialog" className="icon-button"><Icon name="close" /></button></div>
-    <form onSubmit={submit}>
+    <form noValidate onSubmit={submit}>
       {deleting ? <p>Delete the {reading.slot.toLowerCase()} reading of <strong>{reading.value} mg/dL</strong> for {reportDates(date, 'daily')}?</p> : <>
-        <label>Date<input type="date" name="date" min="1000-01-01" max="9999-12-31" defaultValue={date} required /></label>
+        <label>Date<input type="date" name="date" min="1000-01-01" max={today()} defaultValue={date} required /></label>
         <label>Time slot<select name="slot" defaultValue={reading?.slot || initialSlot}>{slots.map(slot => <option key={slot}>{slot}</option>)}</select></label>
         <label>Glucose (mg/dL)<input type="number" name="value" inputMode="numeric" min="40" max="600" step="1" placeholder="40–600" defaultValue={reading?.value} required /></label>
       </>}
@@ -73,7 +80,8 @@ export default function Dashboard({ token, expired }) {
   const [result, setResult] = useState(null)
   const [modal, setModal] = useState(null)
   const [notice, setNotice] = useState('')
-  const valid = /^[1-9]\d{3}-\d\d-\d\d$/.test(date)
+  const future = date > today()
+  const valid = !future && /^[1-9]\d{3}-\d\d-\d\d$/.test(date)
   const query = new URLSearchParams({ date, period }).toString()
   const key = query + ':' + version
   useEffect(() => {
@@ -93,8 +101,8 @@ export default function Dashboard({ token, expired }) {
   const nextSlot = slots.find(slot => !readings?.some(reading => reading.slot === slot))
   return <main className="shell">
     <div className="page-head"><div><p className="eyebrow"><i />Dashboard</p><h1>Glucose overview</h1></div>
-      <label className="date-label">Selected date<input type="date" min="1000-01-01" max="9999-12-31" value={date} onChange={event => { setDate(event.target.value); setNotice('') }} /></label></div>
-    {!valid && <p className="error" role="alert">Choose a valid date to see your journal.</p>}
+      <label className="date-label">Selected date<input type="date" min="1000-01-01" max={today()} value={date} onChange={event => { setDate(event.target.value); setNotice('') }} /></label></div>
+    {!valid && <p className="error" role="alert">{future ? 'The reading date cannot be in the future.' : 'Choose a valid date to see your journal.'}</p>}
     {notice && <p role="status" className="notice">{notice}</p>}
     <section className="report" aria-labelledby="report-title">
       <div className="section-head"><div><h2 id="report-title">Glucose report</h2><p>{valid && reportDates(date, period)}</p></div>
@@ -110,7 +118,7 @@ export default function Dashboard({ token, expired }) {
       <div role="tabpanel" id="report-panel" aria-labelledby={'tab-' + period} aria-busy={valid && !active}>
       <div className="metrics">{metrics.map(([id, label, icon]) => <div key={id} className="metric">
         <div className="metric-icon"><Icon name={icon} /></div><h3>{label}</h3>
-        <strong>{active?.report?.[id] ?? '—'}</strong><small>{id === 'count' ? 'readings' : 'mg/dL'}</small>
+        <strong>{(id === 'average' ? active?.report?.average?.toFixed(1) : active?.report?.[id]) ?? '—'}</strong><small>{id === 'count' ? 'readings' : 'mg/dL'}</small>
       </div>)}</div>
       {active?.report?.count === 0 && <p className="report-empty">No readings for this period yet.</p>}
       </div>
@@ -119,6 +127,7 @@ export default function Dashboard({ token, expired }) {
     <section className="log" aria-labelledby="log-title">
       <div className="section-head"><div><h2 id="log-title">Daily readings</h2><p>{valid && reportDates(date, 'daily')}</p></div>
         <button className="primary" disabled={!readings || !nextSlot} onClick={() => setModal({ mode: 'add' })}><Icon name="plus" size={17} />Add reading</button></div>
+      {readings && !nextSlot && <p className="notice" role="status">Daily limit reached. You can save up to four readings per day, one per time slot.</p>}
       {valid && !active && <p className="empty" role="status">Loading readings…</p>}
       {readings?.length === 0 && <div className="empty"><span><Icon name="journal" size={25} /></span><h3>No readings yet</h3><p>Add your first reading for this day.</p></div>}
       {readings?.length > 0 && <ul className="reading-list">{readings.map(reading => <li key={reading.id}>

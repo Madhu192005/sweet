@@ -17,11 +17,15 @@ function credentials(req, res, next) {
 }
 
 router.post('/register', credentials, async (req, res) => {
+  const name = typeof req.body.name === 'string' ? req.body.name.trim() : ''
+  if (!name || name.length > 120 || name.includes('\0')) {
+    return res.status(400).json({ error: 'Enter a name of up to 120 characters.' })
+  }
   const { email, password } = req.credentials
   const hash = await bcrypt.hash(password, 12)
   const { rows } = await pool.query(
-    'INSERT INTO users (email, password_hash) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING RETURNING id, email',
-    [email, hash],
+    'INSERT INTO users (email, password_hash, name) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id, email, name',
+    [email, hash, name],
   )
   if (!rows.length) return res.status(409).json({ error: 'Email already registered.' })
   res.status(201).json({ user: rows[0] })
@@ -37,7 +41,7 @@ router.post('/login', credentials, async (req, res) => {
 })
 
 router.get('/me', requireUser, async (req, res) => {
-  const { rows } = await pool.query('SELECT id, email FROM users WHERE id = $1', [req.userId])
+  const { rows } = await pool.query('SELECT id, email, name FROM users WHERE id = $1', [req.userId])
   if (!rows.length) return res.sendStatus(401)
   res.json({ user: rows[0] })
 })

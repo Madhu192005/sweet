@@ -13,6 +13,7 @@ function AuthForm({ register, navigate, signedIn, notice }) {
     if (lock.current) return
     const fields = new FormData(event.currentTarget)
     const body = { email: fields.get('email').trim(), password: fields.get('password') }
+    if (register) body.name = fields.get('name').trim()
     setError('')
     if (new TextEncoder().encode(body.password).length > 72) {
       setError('Password must be 72 bytes or fewer.')
@@ -49,6 +50,7 @@ function AuthForm({ register, navigate, signedIn, notice }) {
       <p>{register ? 'Start your personal blood glucose journal.' : 'Sign in to your Sweety account.'}</p>
       {notice && <p className="notice" role="status">{notice}</p>}
       <form onSubmit={submit}>
+        {register && <label>Name<input name="name" autoComplete="name" maxLength="120" required /></label>}
         <label>Email address<input name="email" type="email" placeholder="you@example.com" autoComplete="email" maxLength="254" required /></label>
         <label>Password<input type="password" name="password" autoComplete={register ? 'new-password' : 'current-password'} required /></label>
         {register && <label>Confirm password<input type="password" name="confirm" autoComplete="new-password" required /></label>}

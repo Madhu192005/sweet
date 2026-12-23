@@ -46,7 +46,11 @@ router.param('id', (req, res, next, id) => {
 async function save(req, res, next) {
   const { date, slot, value } = req.body ?? {}
   if (!validDate(date)) return res.status(400).json({ error: 'Choose a valid date.' })
+  if (date > new Date().toLocaleDateString('sv-SE')) {
+    return res.status(400).json({ error: 'The reading date cannot be in the future.' })
+  }
   if (!slots.includes(slot)) return res.status(400).json({ error: 'Choose one of the four time slots.' })
+  if (value == null || value === '') return res.status(400).json({ error: 'Glucose value is required.' })
   if (!Number.isInteger(value) || value < 40 || value > 600) {
     return res.status(400).json({ error: 'Enter a whole number between 40 and 600 mg/dL.' })
   }

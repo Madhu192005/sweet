@@ -20,8 +20,9 @@ const samples = [
 const client = await pool.connect()
 try {
   await client.query('BEGIN')
-  await client.query(`INSERT INTO users (email, password_hash) VALUES ($1, $2)
-    ON CONFLICT (email) DO NOTHING`, [email, await bcrypt.hash(password, 12)])
+  await client.query(`INSERT INTO users (email, password_hash, name) VALUES ($1, $2, $3)
+    ON CONFLICT (email) DO UPDATE SET name = COALESCE(users.name, EXCLUDED.name)`,
+  [email, await bcrypt.hash(password, 12), 'Robin Demo'])
   const { rows: [user] } = await client.query(
     'SELECT id, password_hash FROM users WHERE email = $1 FOR UPDATE', [email],
   )
